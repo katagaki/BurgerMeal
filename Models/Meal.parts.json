@@ -1,0 +1,1140 @@
+{
+  "groups" : [
+    {
+      "center" : [
+        0,
+        0.0149,
+        0
+      ],
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "explodedCenter" : [
+        0,
+        0.03595,
+        0
+      ],
+      "explodedRadius" : 0.28825754,
+      "name" : "Tray",
+      "radius" : 0.28639486,
+      "title" : "Tray & Sides"
+    },
+    {
+      "center" : [
+        -0.095,
+        0.06050146,
+        0.030000001
+      ],
+      "explode" : [
+        -0.03,
+        0,
+        0.01
+      ],
+      "explodedCenter" : [
+        -0.125,
+        0.22800145,
+        0.039999995
+      ],
+      "explodedRadius" : 0.27734724,
+      "name" : "Burger",
+      "radius" : 0.17398924,
+      "title" : "Double Cheeseburger"
+    },
+    {
+      "center" : [
+        0.037469685,
+        0.06859229,
+        0.09111358
+      ],
+      "explode" : [
+        0,
+        0,
+        0.035
+      ],
+      "explodedCenter" : [
+        0.034855198,
+        0.17011732,
+        0.10614875
+      ],
+      "explodedRadius" : 0.20916283,
+      "name" : "Fries",
+      "radius" : 0.108262576,
+      "title" : "French Fries"
+    },
+    {
+      "center" : [
+        0.125,
+        0.12382877,
+        -0.055
+      ],
+      "explode" : [
+        0.03,
+        0,
+        -0.01
+      ],
+      "explodedCenter" : [
+        0.15526794,
+        0.2932301,
+        -0.06475552
+      ],
+      "explodedRadius" : 0.30242234,
+      "name" : "Cola",
+      "radius" : 0.13623002,
+      "title" : "Cola"
+    }
+  ],
+  "parts" : [
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "TrayBase",
+      "title" : "Serving Tray"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "TrayLiner",
+      "title" : "Paper Liner"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "Napkin_1",
+      "title" : "Napkin"
+    },
+    {
+      "explode" : [
+        0,
+        0.03,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "Napkin_2",
+      "title" : "Napkin"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "KetchupCup",
+      "title" : "Sauce Cup"
+    },
+    {
+      "explode" : [
+        0,
+        0.045,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "Ketchup",
+      "title" : "Ketchup"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "ScatteredSalt",
+      "title" : "Salt"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "Crumbs",
+      "title" : "Bun Crumbs"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "FallenSeeds",
+      "title" : "Sesame Seeds"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Tray",
+      "name" : "WaterRing",
+      "title" : "Condensation"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Wrapper",
+      "title" : "Greaseproof Wrapper"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "BunHeel",
+      "title" : "Bottom Bun"
+    },
+    {
+      "explode" : [
+        0,
+        0.028,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Patty_1",
+      "title" : "Beef Patty"
+    },
+    {
+      "explode" : [
+        0,
+        0.078,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Patty_2",
+      "title" : "Beef Patty"
+    },
+    {
+      "explode" : [
+        0,
+        0.05,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Cheese_1",
+      "title" : "Cheddar Slice"
+    },
+    {
+      "explode" : [
+        0,
+        0.1,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Cheese_2",
+      "title" : "Cheddar Slice"
+    },
+    {
+      "explode" : [
+        0.019306816,
+        0.125,
+        0.010547362
+      ],
+      "group" : "Burger",
+      "name" : "Pickle_1",
+      "title" : "Pickle Slice"
+    },
+    {
+      "explode" : [
+        -0.01054736,
+        0.125,
+        0.019306818
+      ],
+      "group" : "Burger",
+      "name" : "Pickle_2",
+      "title" : "Pickle Slice"
+    },
+    {
+      "explode" : [
+        -0.019306818,
+        0.125,
+        -0.010547359
+      ],
+      "group" : "Burger",
+      "name" : "Pickle_3",
+      "title" : "Pickle Slice"
+    },
+    {
+      "explode" : [
+        0.010547362,
+        0.125,
+        -0.019306816
+      ],
+      "group" : "Burger",
+      "name" : "Pickle_4",
+      "title" : "Pickle Slice"
+    },
+    {
+      "explode" : [
+        0.0016000001,
+        0.15,
+        -0.0024
+      ],
+      "group" : "Burger",
+      "name" : "Onion_1",
+      "title" : "Red Onion Ring"
+    },
+    {
+      "explode" : [
+        -0.0112000005,
+        0.15900001,
+        0.008
+      ],
+      "group" : "Burger",
+      "name" : "Onion_2",
+      "title" : "Red Onion Ring"
+    },
+    {
+      "explode" : [
+        0.013600001,
+        0.16800001,
+        -0.008
+      ],
+      "group" : "Burger",
+      "name" : "Onion_3",
+      "title" : "Red Onion Ring"
+    },
+    {
+      "explode" : [
+        0.0032000002,
+        0.177,
+        0.012800001
+      ],
+      "group" : "Burger",
+      "name" : "Onion_4",
+      "title" : "Red Onion Ring"
+    },
+    {
+      "explode" : [
+        0.009071922,
+        0.185,
+        0.017824147
+      ],
+      "group" : "Burger",
+      "name" : "Tomato_1",
+      "title" : "Tomato Slice"
+    },
+    {
+      "explode" : [
+        -0.019972125,
+        0.185,
+        -0.0010555575
+      ],
+      "group" : "Burger",
+      "name" : "Tomato_2",
+      "title" : "Tomato Slice"
+    },
+    {
+      "explode" : [
+        0.010900196,
+        0.185,
+        -0.016768593
+      ],
+      "group" : "Burger",
+      "name" : "Tomato_3",
+      "title" : "Tomato Slice"
+    },
+    {
+      "explode" : [
+        0,
+        0.215,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Lettuce_1",
+      "title" : "Lettuce Leaf"
+    },
+    {
+      "explode" : [
+        0,
+        0.235,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Lettuce_2",
+      "title" : "Lettuce Leaf"
+    },
+    {
+      "explode" : [
+        0,
+        0.258,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "Sauce",
+      "title" : "Burger Sauce"
+    },
+    {
+      "explode" : [
+        0,
+        0.29,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "BunCrown",
+      "title" : "Sesame Bun Crown"
+    },
+    {
+      "explode" : [
+        0,
+        0.335,
+        0
+      ],
+      "group" : "Burger",
+      "name" : "SesameSeeds",
+      "title" : "Sesame Seeds"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Fries",
+      "name" : "FryCarton",
+      "title" : "Fry Carton"
+    },
+    {
+      "explode" : [
+        -0.05529326,
+        0.15632886,
+        -0.026561983
+      ],
+      "group" : "Fries",
+      "name" : "Fry_01",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.041947324,
+        0.17953223,
+        -0.031048797
+      ],
+      "group" : "Fries",
+      "name" : "Fry_02",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.017045556,
+        0.19263022,
+        -0.02980081
+      ],
+      "group" : "Fries",
+      "name" : "Fry_03",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.0011657563,
+        0.15795214,
+        -0.029428598
+      ],
+      "group" : "Fries",
+      "name" : "Fry_04",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.023089552,
+        0.1920114,
+        -0.025515527
+      ],
+      "group" : "Fries",
+      "name" : "Fry_05",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.038897563,
+        0.18686561,
+        -0.029075904
+      ],
+      "group" : "Fries",
+      "name" : "Fry_06",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.052980762,
+        0.18005778,
+        -0.022417895
+      ],
+      "group" : "Fries",
+      "name" : "Fry_07",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.0554685,
+        0.18520337,
+        -0.0041293027
+      ],
+      "group" : "Fries",
+      "name" : "Fry_08",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.0375413,
+        0.17220253,
+        -0.0020473152
+      ],
+      "group" : "Fries",
+      "name" : "Fry_09",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.017642321,
+        0.19234271,
+        -0.0013883085
+      ],
+      "group" : "Fries",
+      "name" : "Fry_10",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.00082769553,
+        0.16857384,
+        0.00048028026
+      ],
+      "group" : "Fries",
+      "name" : "Fry_11",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.01662213,
+        0.17490816,
+        0.0024403704
+      ],
+      "group" : "Fries",
+      "name" : "Fry_12",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.042715747,
+        0.20150436,
+        -0.0017681089
+      ],
+      "group" : "Fries",
+      "name" : "Fry_13",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.05501431,
+        0.2014947,
+        0.00061581377
+      ],
+      "group" : "Fries",
+      "name" : "Fry_14",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.058331314,
+        0.18374488,
+        0.022720193
+      ],
+      "group" : "Fries",
+      "name" : "Fry_15",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.036341902,
+        0.16735181,
+        0.031827785
+      ],
+      "group" : "Fries",
+      "name" : "Fry_16",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.014828665,
+        0.17199372,
+        0.02306421
+      ],
+      "group" : "Fries",
+      "name" : "Fry_17",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.0053937063,
+        0.1745164,
+        0.03324041
+      ],
+      "group" : "Fries",
+      "name" : "Fry_18",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.016096814,
+        0.17605558,
+        0.026768146
+      ],
+      "group" : "Fries",
+      "name" : "Fry_19",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.04058791,
+        0.17462456,
+        0.027168429
+      ],
+      "group" : "Fries",
+      "name" : "Fry_20",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.05238548,
+        0.18534234,
+        0.026869925
+      ],
+      "group" : "Fries",
+      "name" : "Fry_21",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.05816158,
+        0.19478337,
+        -0.03313452
+      ],
+      "group" : "Fries",
+      "name" : "Fry_22",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.04074375,
+        0.20142883,
+        -0.028948952
+      ],
+      "group" : "Fries",
+      "name" : "Fry_23",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.02372971,
+        0.1692906,
+        -0.029454932
+      ],
+      "group" : "Fries",
+      "name" : "Fry_24",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.00025510893,
+        0.19886681,
+        -0.034868073
+      ],
+      "group" : "Fries",
+      "name" : "Fry_25",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.016961379,
+        0.18448988,
+        -0.029391726
+      ],
+      "group" : "Fries",
+      "name" : "Fry_26",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.04520163,
+        0.17424306,
+        -0.028721968
+      ],
+      "group" : "Fries",
+      "name" : "Fry_27",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.056504283,
+        0.16993342,
+        -0.03516436
+      ],
+      "group" : "Fries",
+      "name" : "Fry_28",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.05924321,
+        0.20309162,
+        -0.0024465867
+      ],
+      "group" : "Fries",
+      "name" : "Fry_29",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.03878501,
+        0.20298673,
+        -0.004386052
+      ],
+      "group" : "Fries",
+      "name" : "Fry_30",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.015628675,
+        0.17064819,
+        -0.0033845431
+      ],
+      "group" : "Fries",
+      "name" : "Fry_31",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.0013034155,
+        0.20035106,
+        -0.0058798655
+      ],
+      "group" : "Fries",
+      "name" : "Fry_32",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.023612814,
+        0.17164008,
+        5.7818717e-05
+      ],
+      "group" : "Fries",
+      "name" : "Fry_33",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.033048958,
+        0.18457395,
+        0.003376835
+      ],
+      "group" : "Fries",
+      "name" : "Fry_34",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.057220645,
+        0.16867273,
+        0.0043986337
+      ],
+      "group" : "Fries",
+      "name" : "Fry_35",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.05857768,
+        0.17811672,
+        0.023588577
+      ],
+      "group" : "Fries",
+      "name" : "Fry_36",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.035673797,
+        0.2015066,
+        0.022976333
+      ],
+      "group" : "Fries",
+      "name" : "Fry_37",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.01313992,
+        0.16845965,
+        0.030393805
+      ],
+      "group" : "Fries",
+      "name" : "Fry_38",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        1.8000952e-05,
+        0.1928456,
+        0.033862557
+      ],
+      "group" : "Fries",
+      "name" : "Fry_39",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.017926015,
+        0.16152444,
+        0.026705148
+      ],
+      "group" : "Fries",
+      "name" : "Fry_40",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.04050203,
+        0.20305009,
+        0.025030132
+      ],
+      "group" : "Fries",
+      "name" : "Fry_41",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0.05734779,
+        0.16415088,
+        0.036257803
+      ],
+      "group" : "Fries",
+      "name" : "Fry_42",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.05636144,
+        0.20126003,
+        -0.02866185
+      ],
+      "group" : "Fries",
+      "name" : "Fry_43",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.040951233,
+        0.15971078,
+        -0.029475495
+      ],
+      "group" : "Fries",
+      "name" : "Fry_44",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.013709963,
+        0.19829437,
+        -0.02740289
+      ],
+      "group" : "Fries",
+      "name" : "Fry_45",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        -0.0040527745,
+        0.15555063,
+        -0.033230923
+      ],
+      "group" : "Fries",
+      "name" : "Fry_46",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Fries",
+      "name" : "LooseFry_1",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Fries",
+      "name" : "LooseFry_2",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Fries",
+      "name" : "LooseFry_3",
+      "title" : "French Fry"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Cola",
+      "name" : "Cup",
+      "title" : "Clear Cup"
+    },
+    {
+      "explode" : [
+        0,
+        0,
+        0
+      ],
+      "group" : "Cola",
+      "name" : "Condensation",
+      "title" : "Condensation"
+    },
+    {
+      "explode" : [
+        0,
+        0.15,
+        0
+      ],
+      "group" : "Cola",
+      "name" : "ColaLiquid",
+      "title" : "Cola"
+    },
+    {
+      "explode" : [
+        0,
+        0.15,
+        0
+      ],
+      "group" : "Cola",
+      "name" : "Bubbles",
+      "title" : "Fizz"
+    },
+    {
+      "explode" : [
+        0,
+        0.15,
+        0
+      ],
+      "group" : "Cola",
+      "name" : "FizzRing",
+      "title" : "Fizz"
+    },
+    {
+      "explode" : [
+        0.027631829,
+        0.215,
+        0.0116825495
+      ],
+      "group" : "Cola",
+      "name" : "Ice_1",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.0036985294,
+        0.235,
+        0.02977114
+      ],
+      "group" : "Cola",
+      "name" : "Ice_2",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        -0.023933303,
+        0.215,
+        0.018088587
+      ],
+      "group" : "Cola",
+      "name" : "Ice_3",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        -0.02763183,
+        0.235,
+        -0.011682549
+      ],
+      "group" : "Cola",
+      "name" : "Ice_4",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        -0.0036985232,
+        0.215,
+        -0.029771142
+      ],
+      "group" : "Cola",
+      "name" : "Ice_5",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.023933291,
+        0.235,
+        -0.018088603
+      ],
+      "group" : "Cola",
+      "name" : "Ice_6",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.016209068,
+        0.215,
+        0.025244128
+      ],
+      "group" : "Cola",
+      "name" : "Ice_7",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        -0.018999716,
+        0.235,
+        0.023216605
+      ],
+      "group" : "Cola",
+      "name" : "Ice_8",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        -0.02795154,
+        0.215,
+        -0.010895473
+      ],
+      "group" : "Cola",
+      "name" : "Ice_9",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.0017247035,
+        0.235,
+        -0.029950382
+      ],
+      "group" : "Cola",
+      "name" : "Ice_10",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.029017469,
+        0.215,
+        -0.007614885
+      ],
+      "group" : "Cola",
+      "name" : "Ice_11",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.028660094,
+        0.235,
+        0.008865602
+      ],
+      "group" : "Cola",
+      "name" : "Ice_12",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.00042476604,
+        0.215,
+        0.029996991
+      ],
+      "group" : "Cola",
+      "name" : "Ice_13",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        -0.028397575,
+        0.235,
+        0.009673555
+      ],
+      "group" : "Cola",
+      "name" : "Ice_14",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        -0.017975442,
+        0.215,
+        -0.024018398
+      ],
+      "group" : "Cola",
+      "name" : "Ice_15",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0.017288126,
+        0.235,
+        -0.024517763
+      ],
+      "group" : "Cola",
+      "name" : "Ice_16",
+      "title" : "Ice Cube"
+    },
+    {
+      "explode" : [
+        0,
+        0.29,
+        0
+      ],
+      "group" : "Cola",
+      "name" : "Lid",
+      "title" : "Cup Lid"
+    },
+    {
+      "explode" : [
+        0.027504276,
+        0.3388027,
+        0.007501167
+      ],
+      "group" : "Cola",
+      "name" : "Straw",
+      "title" : "Paper Straw"
+    }
+  ]
+}
