@@ -43,7 +43,7 @@ public enum Meal {
         let onionM = model.use(Material("Onion", texture: "onion", roughness: 0.3, clearcoat: 0.3))
         let tomatoM = model.use(Material("Tomato", texture: "tomato", normalMap: "tomato_n", roughness: 0.2, clearcoat: 1.0))
         let lettuceM = model.use(Material("Lettuce", texture: "lettuce", normalMap: "lettuce_n", roughness: 0.36, clearcoat: 0.45))
-        let sauceM = model.use(Material("Sauce", texture: "dressing", roughness: 0.15, clearcoat: 0.9))
+        let sauceM = model.use(Material("Sauce", texture: "dressing", roughness: 0.13, clearcoat: 1.0))
         let wrapM = model.use(Material("Wrapper", texture: "gingham", roughness: 0.8))
 
         let wrap = Mesh.sheet(nx: 60, nz: 60) { u, v in
@@ -96,35 +96,59 @@ public enum Meal {
                 sqrt(p.x * p.x + p.z * p.z) > R - 0.004 ? V2(u * 2.83, p.y / 0.12 + 0.31 + seed) : V2(p.x / 0.12 + 0.5, p.z / 0.12 + 0.5)
             })
         }
+        let lower = patty(1.7), upper = patty(8.2)
         let p1y = b0 + 0.0195
-        g.add(Node("Patty_1", title: "Beef Patty", mesh: patty(1.7), material: pattyM, at: V3(0, p1y, 0), explode: V3(0, 0.028, 0)))
+        g.add(Node("Patty_1", title: "Beef Patty", mesh: lower, material: pattyM, at: V3(0, p1y, 0), explode: V3(0, 0.028, 0)))
         let p2y = p1y + 0.0157
-        g.add(Node("Patty_2", title: "Beef Patty", mesh: patty(8.2), material: pattyM, at: V3(0.0018, p2y, -0.0012), rot: quat(V3(1, 0, 0.3), 1.4) * quat(Y, 140), explode: V3(0, 0.078, 0)))
+        g.add(Node("Patty_2", title: "Beef Patty", mesh: upper, material: pattyM, at: V3(0.0018, p2y, -0.0012), rot: quat(V3(1, 0, 0.3), 1.4) * quat(Y, 140), explode: V3(0, 0.078, 0)))
 
         // Cheese
-        func cheese(_ seed: Float) -> Mesh {
-            Mesh.sheet(nx: 110, nz: 110, thickness: 0.0017) { u, v in
+        func cheese(_ seed: Float, over meat: Mesh, relativeYaw: Float) -> Mesh {
+            // Sample the cooked silhouette in slice space. Smooth over several
+            // degrees so the melt bridges small crevices in the seared edge.
+            let rotation = quat(Y, relativeYaw)
+            let bins = 180
+            func angleIndex(_ x: Float, _ z: Float) -> Float {
+                (atan2(z, x) / (2 * .pi) + 1) * Float(bins)
+            }
+            var edge = [Float](repeating: 0.050, count: bins)
+            for vertex in meat.positions {
+                let p = rotation.act(vertex)
+                let i = Int(angleIndex(p.x, p.z)) % bins
+                let radius = simd_length(V2(p.x, p.z))
+                for j in -4...4 {
+                    let k = (i + bins + j) % bins
+                    edge[k] = max(edge[k], radius - 0.00012 * Float(j * j))
+                }
+            }
+            return Mesh.sheet(nx: 110, nz: 110, thickness: 0.00115) { u, v in
                 let s: Float = 0.105 * (1 + 0.035 * fbm(V3(u * 4, v * 4, seed + 11), 2))
                 let round = 1 - 0.17 * pow(abs(2 * u - 1) * abs(2 * v - 1), 1.6)
                 var x = (u - 0.5) * s * round, z = (v - 0.5) * s * round
                 let d = max(sqrt(x * x + z * z), 1e-6)
-                let r1: Float = 0.0515
+                // The warm edge follows the uneven shoulder of each patty.
+                let rim = fbm(V3(x * 58, z * 58, seed + 9), 3)
+                let r1: Float = 0.0498 + 0.0028 * rim
                 var y = 0.0003 * fbm(V3(x * 60, z * 60, seed), 2) + 0.0013 * fbm(V3(x * 21, z * 21, seed + 7), 2)
                 if d > r1 {
                     let e = d - r1
                     let n = fbm(V3(x * 30, z * 30, seed + 2), 2)
                     let fold = 0.0011 * fbm(V3(atan2(z, x) * 7, seed, e * 60), 2) * sstep(0.002, 0.008, e)
-                    let dn = r1 + 0.0066 * (1 - exp(-e / 0.0016)) + 0.03 * max(e - 0.012, 0) + fold
+                    let a = angleIndex(x, z)
+                    let i = Int(a) % bins
+                    let shoulder = lerp(edge[i], edge[(i + 1) % bins], a - floor(a))
+                    let reach = max(0.0054, shoulder + 0.0028 - r1)
+                    let dn = r1 + reach * (1 - exp(-e / 0.0025)) + 0.06 * e + fold
                     x *= dn / d; z *= dn / d
-                    y -= (0.0075 + 0.006 * n + 0.003 * fbm(V3(x * 80, z * 80, seed + 5), 2) + 0.22 * max(e - 0.006, 0)) * (1 - exp(-max(e - 0.0003, 0) / 0.0036))
+                    y -= (0.0095 + 0.007 * n + 0.003 * fbm(V3(x * 80, z * 80, seed + 5), 2) + 0.48 * max(e - 0.006, 0)) * (1 - exp(-max(e - 0.0003, 0) / 0.0052))
                 }
                 return V3(x, y, z)
             }
         }
         let c1y = p1y + 0.0125 + 0.0030
-        g.add(Node("Cheese_1", title: "Cheddar Slice", mesh: cheese(1), material: cheeseM, at: V3(0, c1y, 0), rot: quat(Y, 8), explode: V3(0, 0.05, 0)))
+        g.add(Node("Cheese_1", title: "Cheddar Slice", mesh: cheese(1, over: lower, relativeYaw: -8), material: cheeseM, at: V3(0, c1y, 0), rot: quat(Y, 8), explode: V3(0, 0.05, 0)))
         let c2y = p2y + 0.0125 + 0.0022
-        g.add(Node("Cheese_2", title: "Cheddar Slice", mesh: cheese(6), material: cheeseM, at: V3(0.0018, c2y + 0.0003, -0.0012), rot: quat(V3(1, 0, 0.3), 1.4) * quat(Y, 53), explode: V3(0, 0.10, 0)))
+        g.add(Node("Cheese_2", title: "Cheddar Slice", mesh: cheese(6, over: upper, relativeYaw: 87), material: cheeseM, at: V3(0.0018, c2y + 0.0003, -0.0012), rot: quat(V3(1, 0, 0.3), 1.4) * quat(Y, 53), explode: V3(0, 0.10, 0)))
 
         // Pickles
         let pickleProfile = smoothProfile([V2(0, 0), V2(0.008, 0), V2(0.0135, 0), V2(0.0165, 0.0004), V2(0.0175, 0.0016),
@@ -218,22 +242,24 @@ public enum Meal {
         }
         var sauce = Mesh.tube(path, segments: 36, normalHint: Y) { angle, t in
             let end = sqrt(sstep(0, 0.045, t) * sstep(1, 0.965, t))
-            let width = 0.0064 + 0.0012 * sin(t * 44) + 0.0007 * sin(t * 81)
+            let width = 0.0067 + 0.002 * sin(t * 44) + 0.0011 * sin(t * 81)
             return V2(0.0031 * cos(angle), width * sin(angle)) * end
         }
         for i in sauce.positions.indices {
             var q = sauce.positions[i]
             let n = fbm(V3(q.x * 125, q.z * 125, 1), 3)
-            q.y += 0.0009 + 0.0012 * n
+            // Flatten the squeeze against the bread, leaving raised swirls below.
+            q.y *= 0.64 + 0.23 * sin(162 * q.x + 80 * q.z + n)
+            q.y += 0.0009 + 0.0017 * n
             sauce.positions[i] = q
         }
-        // Gravity pulls a thick bead down over the outer lettuce fold.
-        let dripProfile = smoothProfile([V2(0, -0.009), V2(0.003, -0.008),
-            V2(0.0049, -0.005), V2(0.006, -0.002), V2(0.009, 0.0006),
-            V2(0.007, 0.0024), V2(0, 0.003)], per: 9)
+        // Gravity draws a narrow trail down over the outer lettuce fold.
+        let dripProfile = smoothProfile([V2(0, -0.0086), V2(0.0018, -0.008),
+            V2(0.00225, -0.0068), V2(0.00185, -0.0053), V2(0.0032, -0.002),
+            V2(0.008, 0.0006), V2(0.006, 0.0024), V2(0, 0.003)], per: 9)
         let drip = Mesh.lathe(dripProfile, segments: 56, warp: { p, _ in
-            let fall = sstep(0.003, -0.006, p.y)
-            return V3(-0.011 + p.x + 0.002 * fall, p.y, 0.042 + 0.013 * fall + p.z * (1.4 - 0.54 * fall))
+            let fall = sstep(0.003, -0.004, p.y)
+            return V3(-0.012 + p.x + 0.003 * fall - 0.0008 * sstep(-0.004, -0.008, p.y), p.y, 0.043 + 0.013 * fall + p.z * (1.45 - 0.55 * fall))
         })
         sauce.append(drip)
         for i in sauce.positions.indices {
@@ -339,9 +365,10 @@ public enum Meal {
             e *= 1 + 0.05 * fbm(V3(cos(a) * 1.4, sin(a) * 1.4 + wobble, t * length * 28), 1)
             let cx = cos(a), sx = sin(a)
             let x = (cx < 0 ? -1 : 1) * pow(abs(cx), 0.51), y = (sx < 0 ? -1 : 1) * pow(abs(sx), 0.51)
-            let skin = V3(x * 3, y * 3 + wobble, t * length * 690)
+            // Offset the noise along each face so blisters do not form rings.
+            let skin = V3(x * 4, y * 4 + wobble, t * length * 440 + 1.3 * x - 0.85 * y)
             let blister = 1 - sstep(0.05, 0.46, worley(skin * 0.54).0)
-            e *= 1 + 0.075 * fbm(skin * 0.38, 2) + 0.055 * blister
+            e *= 1 + 0.046 * fbm(skin * 0.38, 2) + 0.036 * blister
             return V2(x * half.x * e, y * half.y * e)
         }
         let path: [V3] = [0, 0.008, 0.02, 0.045].map { center($0) } + (1...63).map { center(0.045 + 0.91 * Float($0) / 64) } + [0.955, 0.98, 0.992, 1].map { center($0) }
@@ -428,7 +455,7 @@ public enum Meal {
             g.add(Node(name, title: "French Fry", mesh: mesh, material: fryM, at: V3(x0, y0, z0),
                        explode: V3(x0 * 2.6, 0.135 + rng.range(0, 0.05), z0 * 4.5) + dir * 0.02))
         }
-        let loose: [(V3, Float, Float)] = [(V3(-0.034, 0, 0.052), 10, 0.052), (V3(0.030, 0, 0.064), -38, 0.064), (V3(-0.062, 0, 0.020), 58, 0.052)]
+        let loose: [(V3, Float, Float)] = [(V3(-0.029, 0, 0.050), 10, 0.052), (V3(0.035, 0, 0.050), -34, 0.064), (V3(-0.064, 0, 0.020), 63, 0.052)]
         for (i, l) in loose.enumerated() {
             let a = l.1 * .pi / 180
             let direction = V3(cos(a), 0, sin(a))
@@ -460,11 +487,11 @@ public enum Meal {
         func rOuter(_ y: Float) -> Float { 0.0305 + (y - 0.0012) * (0.0432 - 0.0305) / (0.134 - 0.0012) }
         func rInner(_ y: Float) -> Float { 0.0293 + (y - 0.0035) * (0.0420 - 0.0293) / 0.134 }
 
-        var cupPts: [V2] = [V2(0, 0), V2(0.020, 0), V2(0.0293, 0), V2(0.0305, 0.0012)]
+        var cupPts: [V2] = [V2(0, 0), V2(0.020, 0), V2(0.0293, 0), V2(0.0305, 0.0012), V2(rOuter(0.002), 0.002)]
         for j in 1...6 { let y = lerp(0.0012, 0.134, Float(j) / 6); cupPts.append(V2(rOuter(y), y)) }
         cupPts += [V2(0.0445, 0.1346), V2(0.0452, 0.136), V2(0.0445, 0.1374), V2(0.0432, 0.138), V2(0.0420, 0.1375)]
         for j in 1...6 { let y = lerp(0.1375, 0.0035, Float(j) / 6); cupPts.append(V2(rInner(y), y)) }
-        cupPts += [V2(0.015, 0.0035), V2(0, 0.0035)]
+        cupPts += [V2(0.029, 0.0035), V2(0.015, 0.0035), V2(0, 0.0035)]
         let cup = Mesh.lathe(autoV(cupPts), segments: 96)
         g.add(Node("Cup", title: "Clear Cup", mesh: cup, material: cupM))
 
@@ -472,7 +499,7 @@ public enum Meal {
         let drop = Mesh.ellipsoid(V3(1, 1, 1), segments: 8, rings: 5)
         var rng = RNG(321)
         for _ in 0..<300 {
-            let y = rng.range(0.012, 0.122), th = rng.range(0, 2 * .pi)
+            let y = rng.range(0.017, 0.122), th = rng.range(0, 2 * .pi)
             let u = rng.unit()
             let s = 0.00035 + 0.0016 * u * u * u * u
             let r = rOuter(y)
@@ -484,10 +511,11 @@ public enum Meal {
         g.add(Node("Condensation", title: "Condensation", mesh: drops, material: waterM))
 
         let fill: Float = 0.112
-        var liquidPts: [V2] = [V2(0, 0.00355), V2(0.0284, 0.00355), V2(0.0296, 0.0038), V2(rOuter(0.0046) - 0.0003, 0.0046),
-                              V2(rOuter(0.0048) - 0.0003, 0.0048)]
-        for j in 1...5 { let y = lerp(0.0012, fill, Float(j) / 5); liquidPts.append(V2(rOuter(y) - 0.0003, y)) }
-        liquidPts += [V2(rOuter(fill) - 0.0003, fill), V2(0.02, fill), V2(0, fill)]
+        var liquidPts: [V2] = [V2(0, 0.00355), V2(0.024, 0.00355), V2(0.027, 0.0038),
+                              V2(0.029, 0.0046), V2(0.0301, 0.006), V2(rOuter(0.008) - 0.0003, 0.008),
+                              V2(rOuter(0.010) - 0.0003, 0.010)]
+        for j in 1...5 { let y = lerp(0.010, fill, Float(j) / 5); liquidPts.append(V2(rOuter(y) - 0.0003, y)) }
+        liquidPts += [V2(rOuter(fill) - 0.0009, fill), V2(0.02, fill), V2(0, fill)]
         let liquid = Mesh.lathe(autoV(liquidPts), segments: 96)
         g.add(Node("ColaLiquid", title: "Cola", mesh: liquid, material: colaM, explode: V3(0, 0.15, 0)))
 

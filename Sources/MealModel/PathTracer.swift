@@ -205,14 +205,16 @@ public final class PathTracer {
             case "Wrapper": r.kind = 4; r.transmit = 0.14; r.tint = V3(1, 0.9, 0.85); r.scale = 0.85
             case "Onion": r.kind = 4; r.transmit = 0.2; r.tint = V3(1, 0.85, 0.95)
             case "LampShade": r.kind = 0
-            case "Bun": r.nscale = 0.7; r.sss = 0.05; r.coat = 0.6; r.coatRough = 0.17; r.wet = 0.25
+            case "Bun": r.nscale = 0.39; r.sss = 0.05; r.coat = 0.84; r.coatRough = 0.21; r.wet = 0.09
             case "Fry": r.nscale = 0.48; r.sss = 0.15; r.coatRough = 0.15; r.wet = 0.5
             case "Liner": r.scale = 0.7
             case "Vinyl2": r.scale = 1
-            case "Cheese": r.sss = 0.3; r.coat = 0.5; r.coatRough = 0.14; r.wet = 0.2
+            case "Cheese": r.sss = 0.12; r.coat = 0.67; r.coatRough = 0.14; r.wet = 0.2
             case "Patty": r.nscale = 0.6; r.coatRough = 0.13; r.wet = 0.7
             case "Ketchup", "BottleRed", "BottleYellow": r.coatRough = 0.13; if m.name == "Ketchup" { r.wet = 0.12 }
-            case "Sauce": r.coatRough = 0.16; r.wet = 0.18
+            case "Sauce":
+                r.kind = 4; r.transmit = 0.19; r.tint = V3(1, 0.68, 0.42)
+                r.coatRough = 0.155; r.wet = 0.025; r.sss = 0.16
             case "Tomato": r.nscale = 0.6; r.sss = 0.25; r.coatRough = 0.13; r.wet = 0.25
             case "Pickle": r.sss = 0.2; r.coatRough = 0.13; r.wet = 0.3
             case "Napkin": r.nscale = 0.3
@@ -294,7 +296,7 @@ public final class PathTracer {
             for b in bulbs {
                 lights.append(RTLight(c: b, r: 0.03, L: V3(1, 0.80, 0.54) * 900, visible: true))
             }
-            lights.append(RTLight(c: V3(0.30, 0.60, -0.22), r: 0.06, L: V3(6, 0.9, 2.6) * 2.4, visible: false))
+            lights.append(RTLight(c: V3(0.27, 0.36, -0.28), r: 0.075, L: V3(5.5, 1.6, 0.7) * 1.4, visible: false))
             let bc = V3(-0.08, 0.52, -0.27)
             let bn = simd_normalize(V3(0, 0.05, 0.02) - bc)
             let bu = simd_normalize(simd_cross(bn, V3(0, 1, 0)))
@@ -691,10 +693,12 @@ public final class PathTracer {
                 let F = inLiquid ? 0 : schlick(0.04, nv)
                 lastThin = p
                 var tmit = m.transmit
-                if m.fog > 0 && !inLiquid && p.y < m.fog && p.y > 0.012 { tmit = 0.972 }
+                let mist = m.fog > 0 && !inLiquid ? sstep(0.009, 0.022, p.y) * sstep(m.fog, m.fog - 0.012, p.y) : 0
+                tmit = lerp(tmit, 0.972, mist)
                 let x = rnd.f()
                 if x < F {
-                    d = simd_normalize(d + ns * (2 * nv))
+                    let wi = sampleGGX(d, ns, m.fog > 0 ? m.rough + 0.125 * mist : 0.025, &rnd)
+                    d = simd_dot(wi, ng) > 0 ? wi : simd_normalize(d + ng * (-2 * simd_dot(d, ng)))
                     o = p + ng * 2e-5
                     spec = true; misPdf = 0
                     depth += 1

@@ -175,7 +175,7 @@ public enum Tex {
             let p = V3(cos(a) * 2.2, sin(a) * 2.2, v * 5)
             if v < 0.26 { return V3(repeating: 0.9) }
             let t = clamp01((v - 0.30) / 0.70)
-            return V3(repeating: lerp(0.58, 0.24, sstep(0.1, 0.8, t)) + 0.07 * fbm(p * 9, 3))
+            return V3(repeating: lerp(0.54, 0.225, sstep(0.015, 0.46, t)) + 0.07 * fbm(p * 9, 3))
         }
         case "patty_r": return bake(512, 512) { u, v in
             let p = V3(u * 9, v * 9, 0)
@@ -185,7 +185,7 @@ public enum Tex {
         case "dressing": return bake(512, 512) { u, v in
             let p = V3(u * 60, v * 60, 4)
             let spice = 1 - sstep(0.04, 0.18, worley(p).0)
-            let base = lerp(V3(0.98, 0.76, 0.46), V3(0.84, 0.44, 0.18), 0.42 + fbm(p * 0.12, 3))
+            let base = lerp(V3(0.98, 0.76, 0.46), V3(0.89, 0.48, 0.20), 0.35 + 0.64 * fbm(p * 0.12, 3))
             return lerp(base, V3(0.29, 0.13, 0.04), spice)
         }
         case "fries_n": return bakeNormal(1024, 1024, strength: 1.7) { u, v in
@@ -250,7 +250,7 @@ public enum Tex {
         case "walltile": return bake(512, 512) { u, v in
             let t = tileCoords(u, v)
             let glaze = 1 - 0.05 * (1 - t.y) + 0.02 * tfbm(u, v, 8, 2, 5)
-            return lerp(V3(0.48, 0.48, 0.46), V3(0.86, 0.86, 0.83) * glaze, sstep(0.0, 0.035, t.z))
+            return lerp(V3(0.43, 0.41, 0.37) * (1 + 0.36 * tfbm(u, v, 26, 3)), V3(0.86, 0.86, 0.83) * glaze * (1 + 0.04 * tfbm(u, v, 6, 3)), sstep(0.0, 0.035, t.z))
         }
         case "walltile_n": return bakeNormal(512, 512, strength: 3.5) { u, v in sstep(0, 0.07, tileCoords(u, v).z) }
         case "checker": return bake(512, 512) { u, v in
@@ -312,7 +312,7 @@ public enum Tex {
             let blot = fbm(p * 1.6 + V3(1, 7, 3), 3)
             let t = clamp01((v - 0.30) / 0.70 + 0.11 * blot)
             var c = lerp(V3(0.86, 0.73, 0.52), V3(0.74, 0.50, 0.25), sstep(0.0, 0.24, t))
-            c = lerp(c, V3(0.47, 0.22, 0.07), sstep(0.14, 0.66, t) * 0.95)
+            c = lerp(c, V3(0.43, 0.185, 0.055), sstep(0.12, 0.58, t) * 0.95)
             c *= 1 + (0.11 + 0.14 * (1 - sstep(0.1, 0.5, t))) * fbm(p * 5, 3)
             c *= 1 - 0.13 * sstep(0.28, 0.5, fbm(p * 60, 2))
             c *= 1 - 0.22 * (1 - sstep(0.02, 0.2, worley(p * 34).0)) * (1 - sstep(0.2, 0.6, t))
@@ -510,6 +510,17 @@ public enum Tex {
                         ctx.strokeEllipse(in: CGRect(x: x - 8, y: y - 8, width: 16, height: 16))
                     }
                     k += 1
+                }
+            }
+            // Thin oil wicks into the paper around the burger wrapper and loose fries.
+            var oil = RNG(92)
+            for (x, y) in [(265, 280), (481, 108), (626, 71), (806, 495)] {
+                for _ in 0..<18 {
+                    let r = CGFloat(oil.range(12, 51))
+                    let cx = CGFloat(x) + CGFloat(oil.range(-78, 78))
+                    let cy = CGFloat(y) + CGFloat(oil.range(-31, 31))
+                    ctx.setFillColor(rgb(0.39, 0.29, 0.13, CGFloat(oil.range(0.055, 0.1))))
+                    ctx.fillEllipse(in: CGRect(x: cx - r, y: cy - r * 0.72, width: 2 * r, height: r * 1.44))
                 }
             }
             var grng = RNG(19)

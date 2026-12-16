@@ -363,10 +363,12 @@ static float3 radiance(SCENE_ARGS, float3 o, float3 d, thread uint &rng, thread 
             lastThin = p;
             float tmit = m.tintTransmit.w;
             float fog = m.misc.z;
-            if (fog > 0 && !inLiquid && p.y < fog && p.y > 0.012f) tmit = 0.972f;
+            float mist = fog > 0 && !inLiquid ? smoothstep(0.009f, 0.022f, p.y) * (1 - smoothstep(fog - 0.012f, fog, p.y)) : 0;
+            tmit = mix(tmit, 0.972f, mist);
             float x = rf(rng);
             if (x < F) {
-                d = normalize(d + ns * (2 * nv));
+                float3 wi = sampleGGX(d, ns, fog > 0 ? rough + 0.125f * mist : 0.025f, rng);
+                d = dot(wi, ng) > 0 ? wi : reflect(d, ng);
                 o = p + ng * 2e-5f;
                 spec = true; misPdf = 0;
                 depth += 1;

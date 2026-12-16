@@ -182,8 +182,8 @@ public enum Diner {
         let chromeM = model.use(Material("Chrome", V3(0.86, 0.87, 0.89), roughness: 0.16, metallic: 1))
         let darkM = model.use(Material("Plinth", V3(0.07, 0.07, 0.08), roughness: 0.5))
         let napkinM = model.use(Material("DinerNapkin", V3(0.97, 0.97, 0.95), roughness: 0.95))
-        let redM = model.use(Material("BottleRed", V3(0.78, 0.06, 0.05), roughness: 0.3, clearcoat: 0.8))
-        let yellowM = model.use(Material("BottleYellow", V3(0.96, 0.76, 0.08), roughness: 0.3, clearcoat: 0.8))
+        let redM = model.use(Material("BottleRed", V3(0.78, 0.06, 0.05), roughness: 0.38, clearcoat: 0.42))
+        let yellowM = model.use(Material("BottleYellow", V3(0.96, 0.76, 0.08), roughness: 0.38, clearcoat: 0.42))
         let glassM = model.use(Material("ShakerGlass", V3(0.95, 0.97, 1), roughness: 0.05, opacity: 0.28))
         let saltM = model.use(Material("Salt", V3(0.96, 0.96, 0.95), roughness: 0.9))
         let pepperM = model.use(Material("Pepper", V3(0.14, 0.11, 0.09), roughness: 0.9))
@@ -205,16 +205,21 @@ public enum Diner {
         // Squeeze bottles
         func bottle(_ name: String, _ mat: String, _ at: V3) {
             let prof = seg([V2(0, 0), V2(0.024, 0), V2(0.0285, 0.004), V2(0.029, 0.05), V2(0.029, 0.108), V2(0.0255, 0.128), V2(0.0155, 0.141),
-                            V2(0.015, 0.150), V2(0.0165, 0.152), V2(0.0165, 0.158), V2(0.008, 0.180), V2(0.0042, 0.198), V2(0.0038, 0.203), V2(0, 0.203)], 0, 1, per: 3)
+                            V2(0.015, 0.150), V2(0.0165, 0.152), V2(0.0165, 0.158), V2(0.008, 0.180), V2(0.0042, 0.198), V2(0.0038, 0.203), V2(0.0022, 0.203), V2(0.002, 0.198), V2(0, 0.198)], 0, 1, per: 3)
             let seed: Float = name.hasPrefix("K") ? 1.7 : 5.3
-            let body = Mesh.lathe(prof, segments: 96, warp: { p, th in
+            let body = Mesh.lathe(prof, segments: 180, warp: { p, th in
                 let mid = sstep(0.012, 0.03, p.y) * (1 - sstep(0.10, 0.125, p.y))
                 let k = 1 + mid * (0.012 * sin(p.y * 520) + 0.035 * fbm(V3(cos(th) * 1.2 + seed, p.y * 14, sin(th) * 1.2), 2))
                 let cap = sstep(0.150, 0.153, p.y) * (1 - sstep(0.157, 0.160, p.y))
-                let c = 1 + cap * 0.05 * sin(th * 36)
+                let seam = exp(-pow((p.y - 0.151) / 0.00065, 2))
+                let c = 1 + cap * 0.035 * sin(th * 36) - seam * 0.042
                 return V3(p.x * k * c, p.y, p.z * k * c)
             })
             g.add(Node(name, mesh: body, material: mat, at: at))
+            let residue = model.use(Material(name + "Residue", name.hasPrefix("K") ?
+                V3(0.38, 0.032, 0.016) : V3(0.62, 0.38, 0.045), roughness: 0.21))
+            let bead = Mesh.ellipsoid(V3(0.0014, 0.0025, 0.0009))
+            g.add(Node(name + "Tip", mesh: bead, material: residue, at: at + V3(0.001, 0.201, 0.0036)))
             // The lathe advances from +X to +Z, right to left on the front face.
             let lab = Mesh.lathe(autoV([V2(0.0297, 0.040), V2(0.0300, 0.041), V2(0.0300, 0.094), V2(0.0297, 0.095)]),
                                  segments: 64, uv: { _, u, v in V2(1 - u, v) })

@@ -26,7 +26,7 @@ render_view() {
 render_view burger --focus Burger --zoom 0.5 --el 16 --az 20
 render_view burger-exploded --focus Burger --explode 1
 render_view fries --focus Fries --zoom 0.6 --el 14
-render_view cola --focus Cola --zoom 0.7 --el 14
+render_view cola --focus Cola --zoom 0.84 --el 14
 render_view diner
 render_view studio --studio --zoom 0.85 --el 16
 render_view wide --zoom 1.7 --el 28 --az 35
