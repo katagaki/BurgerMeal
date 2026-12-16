@@ -152,7 +152,7 @@ public enum Tex {
         case "lettuce_n": return bakeNormal(1024, 512, strength: 6) { u, v in
             let a = u * 2 * Float.pi
             let p = V3(cos(a) * 3, sin(a) * 3, v * 4)
-            let w = abs(sin(a * 6.5 + fbm(p * 2, 3) * 2.5))
+            let w = leafVein(u, v)
             return 0.8 * pow(1 - w, 6) * (1 - sstep(0.45, 0.95, v)) + 0.5 * fbm(p * 7, 3) + 0.25 * abs(fbm(p * 18, 2))
         }
         case "cheese": return bake(512, 512) { u, v in
@@ -182,18 +182,29 @@ public enum Tex {
             let nod = 1 - sstep(0.15, 0.62, worley(V3(u * 42, v * 42, 0.5)).0)
             return V3(repeating: lerp(0.70, 0.22, nod) - 0.2 * sstep(0.0, 0.4, fbm(p * 2 + V3(8, 8, 8), 3)))
         }
+        case "dressing": return bake(512, 512) { u, v in
+            let p = V3(u * 60, v * 60, 4)
+            let spice = 1 - sstep(0.04, 0.18, worley(p).0)
+            let base = lerp(V3(0.98, 0.76, 0.46), V3(0.84, 0.44, 0.18), 0.42 + fbm(p * 0.12, 3))
+            return lerp(base, V3(0.29, 0.13, 0.04), spice)
+        }
+        case "fries_n": return bakeNormal(1024, 1024, strength: 1.7) { u, v in
+            let p = V3(u * 80, v * 80, 2)
+            let pore = 1 - sstep(0.07, 0.42, worley(p).0)
+            return 0.45 * pore + 0.26 * fbm(p * 2, 2)
+        }
         case "fries_r": return bake(256, 256) { u, v in
             if abs(u - 0.125) < 0.008 && abs(v - 0.5) < 0.014 { return V3(repeating: 0.25) }
             let a = u * 8 * Float.pi
             let p = V3(cos(a) * 1.5, sin(a) * 1.5, v * 26 + (u * 4).rounded(.down) * 5)
-            return V3(repeating: 0.40 + 0.16 * fbm(p * 0.5, 3) - 0.2 * sstep(0.2, 0.5, fbm(p * 1.4, 2)))
+            return V3(repeating: 0.34 + 0.18 * fbm(p * 0.5, 3) - 0.2 * sstep(0.2, 0.5, fbm(p * 1.4, 2)))
         }
         case "wood_r": return bake(1024, 1024) { u, v in
             let plank = (v * 5).rounded(.down)
             let tone = hash3(Int32(plank), 3, 9)
             let g = fbm(V3((u + tone * 7) * 3, v * 42, plank), 5)
             let fv = v * 5 - plank
-            return V3(repeating: lerp(0.75, 0.26 + 0.14 * g + 0.05 * fbm(V3(u * 60, v * 60, 2), 2), sstep(0.0, 0.012, min(fv, 1 - fv))))
+            return V3(repeating: lerp(0.75, 0.26 + 0.26 * woodWear(u, v) + 0.14 * g + 0.05 * fbm(V3(u * 60, v * 60, 2), 2), sstep(0.0, 0.012, min(fv, 1 - fv))))
         }
         case "floor_r": return bake(512, 512) { u, v in
             let cu = u * 2, cv = v * 2
@@ -242,13 +253,37 @@ public enum Tex {
             return lerp(V3(0.48, 0.48, 0.46), V3(0.86, 0.86, 0.83) * glaze, sstep(0.0, 0.035, t.z))
         }
         case "walltile_n": return bakeNormal(512, 512, strength: 3.5) { u, v in sstep(0, 0.07, tileCoords(u, v).z) }
-        case "checker": return bake(64, 64) { u, v in
-            (Int(u * 2) + Int(v * 2)) % 2 == 0 ? V3(0.06, 0.06, 0.07) : V3(0.94, 0.93, 0.90)
+        case "checker": return bake(512, 512) { u, v in
+            let black = (Int(u * 2) + Int(v * 2)) % 2 == 0
+            let glaze = black ? V3(0.062, 0.057, 0.061) : V3(0.89, 0.86, 0.79)
+            let grout = V3(0.39, 0.35, 0.31) * (1 + 0.24 * tfbm(u, v, 34, 3))
+            return lerp(grout, glaze, sstep(0.005, 0.011, checkerEdge(u, v)))
+        }
+        case "checker_n": return bakeNormal(512, 512, strength: 1.3) { u, v in
+            sstep(0.004, 0.023, checkerEdge(u, v)) + 0.085 * tfbm(u, v, 12, 3)
+        }
+        case "vinyl": return bake(256, 1024) { u, v in
+            let d = min(u, 1 - u)
+            let p = V3(u * 3, v * 17, 8)
+            let wear = 0.13 * fbm(p, 4) + 0.16 * sstep(0.8, 1, v)
+            let red = V3(0.51, 0.058, 0.049) * (1 + wear - 0.42 * exp(-d * 28))
+            let thread = sstep(0.55, 0.83, sin(v * 2 * .pi * 68)) * (1 - sstep(0.002, 0.009, abs(d - 0.043)))
+            return lerp(red, V3(0.85, 0.57, 0.35), thread)
+        }
+        case "vinyl_n": return bakeNormal(256, 1024, strength: 1.9) { u, v in
+            let d = min(u, 1 - u)
+            let p = V3(u * 5, v * 28, 8)
+            let wrinkle = sin(v * 163 + 14 * d + 4 * fbm(p, 2)) * exp(-d * 8)
+            return 0.12 * noise(p * 6) + 0.55 * wrinkle - 0.46 * exp(-abs(d - 0.043) * 95)
         }
         case "window": return windowView()
         case "menu": return menu()
         default: fatalError("unknown texture \(name)")
         }
+    }
+
+    static func checkerEdge(_ u: Float, _ v: Float) -> Float {
+        min(abs(u - (u * 2).rounded() / 2), abs(v - (v * 2).rounded() / 2))
     }
 
     static func tileCoords(_ u: Float, _ v: Float) -> V3 {
@@ -268,7 +303,8 @@ public enum Tex {
                 p = V3(u * 5.5, v * 22, 1.3)
                 var c = V3(0.98, 0.92, 0.77)
                 let pores = fbm(p * 16, 4) + 0.6 * (0.25 - worley(p * 26).0)
-                c *= 1 - 0.22 * max(0, pores * 1.8)
+                c *= 1 - 0.33 * max(0, pores * 1.8)
+                c *= 1 - 0.52 * (1 - sstep(0.06, 0.23, worley(p * 12).0))
                 let rr = 2 * sqrt((u - 0.5) * (u - 0.5) + (v * 4 - 0.5) * (v * 4 - 0.5))
                 let toast = sstep(0.25, 0.9, fbm(p * 3 + V3(5, 5, 5), 3) * 0.6 + 0.2 + rr * 0.55)
                 return lerp(c, V3(0.80, 0.56, 0.30) * (1 - 0.15 * max(0, pores * 2)), toast * 0.7)
@@ -302,13 +338,19 @@ public enum Tex {
         }
     }
 
+    static func leafVein(_ u: Float, _ v: Float) -> Float {
+        let d = abs(2 * u - 1)
+        let branches = abs(sin(21 * v - 6 * d - 3 * d * d + 0.5 * sin(13 * v)))
+        return min(d * (3 + 9 * v), branches * 0.55 + d * 0.24)
+    }
+
     static func lettuce() -> Data {
         bake(1024, 512) { u, v in
             let a = u * 2 * Float.pi
             let p = V3(cos(a) * 3, sin(a) * 3, v * 4)
             var c = lerp(V3(0.74, 0.80, 0.57), V3(0.33, 0.49, 0.17), sstep(0.1, 0.68, v))
             c = lerp(c, V3(0.17, 0.31, 0.10), sstep(0.72, 1.0, v) * 0.7)
-            let w = abs(sin(a * 6.5 + fbm(p * 2, 3) * 2.5))
+            let w = leafVein(u, v)
             c = lerp(c, V3(0.60, 0.70, 0.30), sstep(0.1, 0.5, fbm(p * 1.3 + V3(8, 2, 1), 3)) * 0.35)
             let vein = pow(1 - w, 12) * (1 - 0.6 * sstep(0.6, 1.0, v))
             c = lerp(c, V3(0.93, 0.96, 0.76), vein * 0.8)
@@ -347,7 +389,7 @@ public enum Tex {
                 for (center, dir) in seeds {
                     let d = q - center
                     let along = simd_dot(d, dir), across = dir.x * d.y - dir.y * d.x
-                    let e = (along * along) / (0.055 * 0.055) + (across * across) / (0.028 * 0.028)
+                    let e = (along * along) / (0.043 * 0.043) + (across * across) / (0.022 * 0.022)
                     if e < 1.3 { h += 0.8 * (1 - sstep(0.0, 1.3, e)) }
                 }
             }
@@ -367,12 +409,12 @@ public enum Tex {
             } else if r < 0.82 {
                 let spoke = abs(sin(th * 3 + 0.4))
                 let chamber = sstep(0.30, 0.48, spoke) * sstep(0.20, 0.30, r + 0.03 * n) * (1 - sstep(0.68, 0.78, r + 0.04 * n))
-                c = lerp(V3(0.90, 0.33, 0.24), V3(0.86, 0.47, 0.13), chamber)
+                c = lerp(V3(0.94, 0.23, 0.16), V3(0.61, 0.075, 0.035), chamber)
                 c = lerp(V3(0.95, 0.55, 0.40), c, sstep(0.08, 0.22, r))
                 for (center, dir) in seeds {
                     let d = q - center
                     let along = simd_dot(d, dir), across = dir.x * d.y - dir.y * d.x
-                    let e = (along * along) / (0.055 * 0.055) + (across * across) / (0.028 * 0.028)
+                    let e = (along * along) / (0.043 * 0.043) + (across * across) / (0.022 * 0.022)
                     if e < 1.3 { c = lerp(V3(0.97, 0.88, 0.58), c, sstep(0.6, 1.3, e)) }
                 }
             }
@@ -409,9 +451,9 @@ public enum Tex {
             let bk = [Float(0.12), 0.38, 0.62, 0.95][k]
             let a = (u * 4 - Float(k)) * 2 * Float.pi
             let p = V3(cos(a) * 1.5, sin(a) * 1.5, v * 26 + Float(k) * 13)
-            let pl = V3(p.x, p.y, p.z)
+            let pl = V3(u * 30, v * 28, 7 + Float(k))
             var c = lerp(V3(0.90, 0.72, 0.34), V3(0.84, 0.59, 0.20), sstep(-0.3, 0.3, fbm(pl * 1.1, 3)) * (0.6 + 0.4 * bk))
-            c *= 1 + 0.08 * fbm(p * 2 + V3(4, 1, 2), 3)
+            c *= 1 + 0.08 * fbm(pl * 2 + V3(4, 1, 2), 3)
             c = lerp(c, V3(0.70, 0.43, 0.13), sstep(0.34 - 0.25 * bk, 0.66, fbm(pl * 1.7 + V3(9, 9, 9), 3)) * (0.25 + 0.4 * bk))
             let corner = pow(abs(sin(a * 2)), 8) * sstep(-0.05, 0.4, fbm(p * 0.5 + V3(2, 5, 1), 3))
             c = lerp(c, V3(0.60, 0.33, 0.10), clamp01(corner) * (0.05 + 0.1 * bk))
@@ -485,6 +527,17 @@ public enum Tex {
         }
     }
 
+    // Broken cup rings and fine scuffs in the finish, shared by colour and roughness.
+    static func woodWear(_ u: Float, _ v: Float) -> Float {
+        let p = V2(u, v)
+        let r = min(abs(simd_length(p - V2(0.797, 0.432)) - 0.036),
+                    abs(simd_length(p - V2(0.229, 0.636)) - 0.032))
+        let patch = fbm(V3(u * 44, v * 44, 9), 3)
+        let ring = (1 - sstep(0.0005, 0.003, r)) * sstep(-0.35, 0.34, patch)
+        let scratch = sstep(0.62, 0.83, noise(V3(u * 24, v * 740 + u * 96, 4)))
+        return ring + 0.42 * scratch
+    }
+
     static func wood() -> Data {
         bake(1024, 1024) { u, v in
             let plank = (v * 5).rounded(.down)
@@ -498,7 +551,7 @@ public enum Tex {
             c *= 0.88 + 0.24 * tone
             let fv = v * 5 - plank
             c = lerp(V3(0.16, 0.08, 0.04), c, sstep(0.0, 0.012, min(fv, 1 - fv)))
-            return c * (1 + 0.05 * fbm(V3(u * 220, v * 220, 1), 2))
+            return c * (1 + 0.18 * woodWear(u, v) + 0.05 * fbm(V3(u * 220, v * 220, 1), 2))
         }
     }
 

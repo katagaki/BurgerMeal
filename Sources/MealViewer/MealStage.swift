@@ -340,7 +340,7 @@ final class MealStage: NSObject, SCNSceneRendererDelegate {
         m.lightingModel = .physicallyBased
         m.shaderModifiers = nil
         for prop in [m.diffuse, m.roughness] {
-            prop.contentsTransform = SCNMatrix4MakeScale(1.3, 1.3, 1)
+            prop.contentsTransform = SCNMatrix4Identity
             prop.wrapS = .repeat; prop.wrapT = .repeat
         }
         let edge = SCNMaterial()

@@ -206,13 +206,13 @@ public final class PathTracer {
             case "Onion": r.kind = 4; r.transmit = 0.2; r.tint = V3(1, 0.85, 0.95)
             case "LampShade": r.kind = 0
             case "Bun": r.nscale = 0.7; r.sss = 0.05; r.coat = 0.6; r.coatRough = 0.17; r.wet = 0.25
-            case "Fry": r.nscale = 0.2; r.sss = 0.25; r.coatRough = 0.15; r.wet = 0.5
+            case "Fry": r.nscale = 0.48; r.sss = 0.15; r.coatRough = 0.15; r.wet = 0.5
             case "Liner": r.scale = 0.7
             case "Vinyl2": r.scale = 1
-            case "Cheese": r.sss = 0.3; r.coat = 0.5; r.coatRough = 0.16; r.wet = 0.3
+            case "Cheese": r.sss = 0.3; r.coat = 0.5; r.coatRough = 0.14; r.wet = 0.2
             case "Patty": r.nscale = 0.6; r.coatRough = 0.13; r.wet = 0.7
             case "Ketchup", "BottleRed", "BottleYellow": r.coatRough = 0.13; if m.name == "Ketchup" { r.wet = 0.12 }
-            case "Sauce": r.coatRough = 0.2
+            case "Sauce": r.coatRough = 0.16; r.wet = 0.18
             case "Tomato": r.nscale = 0.6; r.sss = 0.25; r.coatRough = 0.13; r.wet = 0.25
             case "Pickle": r.sss = 0.2; r.coatRough = 0.13; r.wet = 0.3
             case "Napkin": r.nscale = 0.3
@@ -276,26 +276,19 @@ public final class PathTracer {
 
         if opt.studio {
             let prof = autoV([V2(0, -0.0001), V2(0.60, -0.0001), V2(0.615, -0.002), V2(0.62, -0.008), V2(0.62, -0.03), V2(0.60, -0.035), V2(0, -0.035)])
-            let top = Mesh.lathe(prof, segments: 128, uv: { p, _, _ in V2(p.x * 1.3, p.z * 1.3) })
+            let top = Mesh.lathe(prof, segments: 128, uv: { p, _, _ in V2(p.x / 1.25 + 0.5, p.z / 1.25 + 0.5) })
             emit(top, matrix_identity_float4x4, matIndex["TableWood"] ?? 0)
-            var floorM = RTMat(); floorM.color = V3(0.13, 0.128, 0.125); floorM.rough = 0.7
-            mats.append(floorM)
-            var floor = Mesh()
-            floor.positions = [V3(-8, -0.75, -8), V3(8, -0.75, -8), V3(8, -0.75, 8), V3(-8, -0.75, 8)]
-            floor.normals = [V3](repeating: V3(0, 1, 0), count: 4)
-            floor.uvs = [V2](repeating: .zero, count: 4)
-            floor.indices = [0, 2, 1, 0, 3, 2]
-            emit(floor, matrix_identity_float4x4, Int32(mats.count - 1))
-            envTop = V3(0.10, 0.10, 0.105); envBottom = V3(0.07, 0.068, 0.066)
-            func rect(_ c: V3, toward: V3, hu: Float, hv: Float, L: V3) {
+            // Continuous studio sweep, including rays below the tabletop.
+            envTop = V3(0.025, 0.025, 0.034); envBottom = V3(0.13, 0.112, 0.096)
+            func rect(_ c: V3, toward: V3, hu: Float, hv: Float, L: V3, visible: Bool = true) {
                 let n = simd_normalize(toward - c)
                 let u = simd_normalize(simd_cross(n, abs(n.y) > 0.95 ? V3(1, 0, 0) : V3(0, 1, 0)))
                 let v = simd_cross(n, u)
-                lights.append(RTLight(rect: true, c: c, u: u * hu, v: v * hv, n: n, L: L, visible: true))
+                lights.append(RTLight(rect: true, c: c, u: u * hu, v: v * hv, n: n, L: L, visible: visible))
             }
             rect(V3(0.75, 1.15, 0.85), toward: V3(0, 0.05, 0), hu: 0.42, hv: 0.42, L: V3(1, 0.96, 0.9) * 34)
             rect(V3(-1.2, 0.7, 0.5), toward: V3(0, 0.05, 0), hu: 0.5, hv: 0.6, L: V3(0.85, 0.92, 1) * 2.2)
-            rect(V3(-0.5, 0.9, -1.1), toward: V3(0, 0.08, 0), hu: 0.16, hv: 0.6, L: V3(1, 0.97, 0.94) * 16)
+            rect(V3(-0.23, 0.49, -1.1), toward: V3(0.125, 0.08, -0.055), hu: 0.44, hv: 0.55, L: V3(1, 0.97, 0.94) * 5, visible: false)
         } else {
             visit(diner.root, matrix_identity_float4x4, exploding: false)
             for b in bulbs {

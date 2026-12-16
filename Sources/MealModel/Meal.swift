@@ -16,6 +16,12 @@ func planarUV(_ size: Float) -> (V3, Float, Float) -> V2 {
 public enum Meal {
     static let baseY: Float = 0.0046
 
+    static let linerY: Float = 0.0041
+    static let linerRotation = quat(Y, 1.2)
+    static func paperHeight(_ u: Float, _ v: Float) -> Float {
+        0.00025 * abs(fbm(V3(u * 9, v * 6, 3), 3))
+    }
+
     public static func build() -> Model {
         let model = Model(name: "Meal")
         model.root.add(tray(model))
@@ -37,7 +43,7 @@ public enum Meal {
         let onionM = model.use(Material("Onion", texture: "onion", roughness: 0.3, clearcoat: 0.3))
         let tomatoM = model.use(Material("Tomato", texture: "tomato", normalMap: "tomato_n", roughness: 0.2, clearcoat: 1.0))
         let lettuceM = model.use(Material("Lettuce", texture: "lettuce", normalMap: "lettuce_n", roughness: 0.36, clearcoat: 0.45))
-        let sauceM = model.use(Material("Sauce", V3(0.95, 0.64, 0.42), roughness: 0.2, clearcoat: 0.5))
+        let sauceM = model.use(Material("Sauce", texture: "dressing", roughness: 0.15, clearcoat: 0.9))
         let wrapM = model.use(Material("Wrapper", texture: "gingham", roughness: 0.8))
 
         let wrap = Mesh.sheet(nx: 60, nz: 60) { u, v in
@@ -58,9 +64,10 @@ public enum Meal {
         heelProfile += seg([V2(0.047, 0), V2(0.0525, 0.0022), V2(0.0555, 0.007), V2(0.0572, 0.013), V2(0.058, 0.0186)], 0.60, 0.32, per: 5)
         heelProfile += [V3(0.0572, 0.019, 0.22), V3(0.03, 0.019, 0.13), V3(0, 0.019, 0)]
         let cutUV: (V3, Float, Float) -> V2 = { p, u, v in v < 0.26 ? V2(p.x / 0.12 + 0.5, (p.z / 0.12 + 0.5) * 0.25) : V2(u, v) }
-        let heel = Mesh.lathe(heelProfile, segments: 96, warp: { p, th in
-            let k = 1 + 0.03 * ringNoise(th, 0.9, 3.3)
+        let heel = Mesh.lathe(heelProfile, segments: 224, warp: { p, th in
+            let k = 1 + 0.046 * ringNoise(th, 0.9, 3.3) + 0.012 * ringNoise(th, 6, 2)
             var q = V3(p.x * k, p.y, p.z * k)
+            q.y += sstep(0.046, 0.057, simd_length(V2(p.x, p.z))) * p.y * 0.16 * ringNoise(th, 4, 8)
             let mask = sstep(0.0005, 0.004, p.y) * (1 - sstep(0.014, 0.0185, p.y))
             let lump = (fbm(q * 22 + V3(2, 0, 0), 2) * 0.0006 + fbm(q * 7 + V3(4, 1, 0), 2) * 0.0024) * mask
             q += safeNormalize(V3(p.x, 0, p.z)) * (lump - 0.0009 * pow(abs(sin(p.y * 430 + 4 * fbm(q * 9, 2))), 8) * mask)
@@ -70,11 +77,11 @@ public enum Meal {
 
         // Patties
         func patty(_ seed: Float) -> Mesh {
-            let R: Float = 0.053, H: Float = 0.0125
+            let R: Float = 0.0505, H: Float = 0.0125
             let prof = smoothProfile([V2(0, 0), V2(0.018, 0), V2(0.036, 0), V2(R - 0.004, 0.0001), V2(R - 0.0006, 0.0016), V2(R, H * 0.3), V2(R, H * 0.7),
                                       V2(R - 0.0006, H - 0.0016), V2(R - 0.004, H - 0.0001), V2(0.036, H), V2(0.018, H), V2(0, H)], per: 6)
             return Mesh.lathe(prof, segments: 320, warp: { p, th in
-                let k = 1 + 0.012 * ringNoise(th, 1.6, seed) + 0.01 * ringNoise(th, 5, seed + 5) + 0.01 * ringNoise(th, 14, seed + 2)
+                let k = 1 + 0.026 * ringNoise(th, 1.6, seed) + 0.018 * ringNoise(th, 5, seed + 5) + 0.012 * ringNoise(th, 14, seed + 2)
                 var q = V3(p.x * k, p.y, p.z * k)
                 let r = sqrt(p.x * p.x + p.z * p.z)
                 let side = sstep(R - 0.009, R - 0.001, r)
@@ -82,7 +89,7 @@ public enum Meal {
                 let d = (0.5 - worley(q * 190 + V3(seed, seed, 0)).0) * 0.0009 * patch + fbm(q * 60 + V3(0, seed, 0), 2) * 0.0009 + fbm(q * 22 + V3(seed, 3, 0), 2) * 0.0016
                 q.y += (d + 0.0013 * fbm(V3(q.x * 13, seed, q.z * 13), 2)) * (1 - side) * (p.y > H / 2 ? 1 : -1)
                 q.y += 0.0012 * ringNoise(th, 3, seed + 8) * side
-                let crag = 0.002 * fbm(q * 45 + V3(0, seed, 0), 3) + 0.0012 * (1 - sstep(0.1, 0.5, worley(q * 120 + V3(0, seed, 0)).0)) - 0.0016 * sstep(0.25, 0.6, fbm(q * 28 + V3(seed, 0, 4), 2))
+                let crag = 0.003 * fbm(q * 45 + V3(0, seed, 0), 3) + 0.0011 * sin((p.y / H - 0.5) * 3.1) * fbm(q * 16 + V3(seed, 1, 0), 2) + 0.0018 * (1 - sstep(0.1, 0.5, worley(q * 120 + V3(0, seed, 0)).0)) - 0.0016 * sstep(0.25, 0.6, fbm(q * 28 + V3(seed, 0, 4), 2))
                 q += safeNormalize(V3(p.x, 0, p.z)) * (d * 1.5 + 0.002 * fbm(q * 11 + V3(seed, seed, 2), 3) + crag) * side
                 return q
             }, uv: { p, u, _ in
@@ -96,8 +103,8 @@ public enum Meal {
 
         // Cheese
         func cheese(_ seed: Float) -> Mesh {
-            Mesh.sheet(nx: 80, nz: 80, thickness: 0.003) { u, v in
-                let s: Float = 0.104 * (1 + 0.035 * fbm(V3(u * 4, v * 4, seed + 11), 2))
+            Mesh.sheet(nx: 110, nz: 110, thickness: 0.0017) { u, v in
+                let s: Float = 0.105 * (1 + 0.035 * fbm(V3(u * 4, v * 4, seed + 11), 2))
                 let round = 1 - 0.17 * pow(abs(2 * u - 1) * abs(2 * v - 1), 1.6)
                 var x = (u - 0.5) * s * round, z = (v - 0.5) * s * round
                 let d = max(sqrt(x * x + z * z), 1e-6)
@@ -106,9 +113,10 @@ public enum Meal {
                 if d > r1 {
                     let e = d - r1
                     let n = fbm(V3(x * 30, z * 30, seed + 2), 2)
-                    let dn = r1 + 0.0072 * (1 - exp(-e / 0.0018)) + 0.05 * max(e - 0.011, 0)
+                    let fold = 0.0011 * fbm(V3(atan2(z, x) * 7, seed, e * 60), 2) * sstep(0.002, 0.008, e)
+                    let dn = r1 + 0.0066 * (1 - exp(-e / 0.0016)) + 0.03 * max(e - 0.012, 0) + fold
                     x *= dn / d; z *= dn / d
-                    y -= (0.0135 + 0.006 * n + 0.004 * fbm(V3(x * 80, z * 80, seed + 5), 2)) * (1 - exp(-max(e - 0.0005, 0) / 0.0042))
+                    y -= (0.0075 + 0.006 * n + 0.003 * fbm(V3(x * 80, z * 80, seed + 5), 2) + 0.22 * max(e - 0.006, 0)) * (1 - exp(-max(e - 0.0003, 0) / 0.0036))
                 }
                 return V3(x, y, z)
             }
@@ -156,49 +164,83 @@ public enum Meal {
 
         // Tomatoes
         let tomatoProfile = smoothProfile([V2(0, -0.003), V2(0.012, -0.003), V2(0.022, -0.003), V2(0.0262, -0.0024), V2(0.0273, 0),
-                                           V2(0.0262, 0.0024), V2(0.022, 0.003), V2(0.012, 0.003), V2(0, 0.003)], per: 3)
+                                           V2(0.0262, 0.0024), V2(0.022, 0.003), V2(0.012, 0.003), V2(0, 0.003)], per: 8)
         let ty = oy + 0.0023 + 0.0040
         for i in 0..<3 {
             let a = Float(i) * 2 * .pi / 3 + 1.1
             let dir = V3(cos(a), 0, sin(a))
-            let mesh = Mesh.lathe(tomatoProfile, segments: 72, warp: { p, th in
+            let mesh = Mesh.lathe(tomatoProfile, segments: 128, warp: { p, th in
                 let k = 1 + 0.05 * ringNoise(th, 1.1, Float(i) * 2.3) + 0.012 * ringNoise(th, 6, Float(i) + 4)
-                return V3(p.x * k, p.y + 0.0011 * fbm(V3(p.x * 55, p.z * 55, Float(i) * 3), 2), p.z * k)
+                let radius = simd_length(V2(p.x, p.z)) / 0.02825
+                let pocket = sstep(0.22, 0.34, radius) * (1 - sstep(0.63, 0.77, radius)) * sstep(0.25, 0.58, abs(sin(th * 3 + 0.4)))
+                return V3(p.x * k, p.y * (1 - 0.28 * pocket) + 0.0011 * fbm(V3(p.x * 55, p.z * 55, Float(i) * 3), 2), p.z * k)
             }, uv: planarUV(0.0565))
             g.add(Node("Tomato_\(i + 1)", title: "Tomato Slice", mesh: mesh, material: tomatoM,
                        at: dir * 0.0235 + V3(0, ty, 0), rot: quat(dir, 3.5) * quat(Y, Float(i) * 77), explode: V3(0, 0.185, 0) + dir * 0.02))
         }
 
-        // Lettuce
-        func lettuce(_ seed: Float, _ RL: Float) -> Mesh {
-            let nr = 60, nt = 480
-            var rings: [[V3]] = []
-            for j in 0...nr {
-                let t = Float(j) / Float(nr)
-                rings.append((0..<nt).map { i in
-                    let th = 2 * Float.pi * Float(i) / Float(nt)
-                    let edge = sstep(0.55, 1, t)
-                    var r = RL * pow(t, 0.85) * (1 + 0.12 * ringNoise(th, 1.4, seed) * t * t)
-                    r *= 1 + 0.12 * edge * ringNoise(th, 8, seed + 9)
-                    var wave = sin(th * 11 + 5 * ringNoise(th, 1.3, seed + 4)) * 0.35 + ringNoise(th, 7, seed + 2) * 1.1
-                    wave += ringNoise(th, 12, seed + 6 + t) * 0.7 * edge
-                    var y = 0.0088 * edge * edge * (wave * 0.6 + 0.4)
-                    y += 0.0016 * fbm(V3(cos(th) * r * 70, sin(th) * r * 70, seed), 3) * sstep(0.1, 0.5, t)
-                    return V3(r * cos(th), y, r * sin(th))
-                })
+        // Each leaf runs from a compressed stem to a free, curled margin.
+        let ly = ty + 0.0038
+        for (i, degrees) in [Float(35), 207, 128, 297].enumerated() {
+            let seed = Float(i) * 3.41
+            let leaf = Mesh.sheet(nx: 124, nz: 90) { u, v in
+                let x = 2 * u - 1
+                let width = 0.037 * pow(max(0.002, sin(v * .pi)), 0.42) * (0.65 + v * 0.55)
+                let p = V3(x * 3, v * 5, seed)
+                let edge = sstep(0.62, 1, max(abs(x), v))
+                let rib = exp(-90 * x * x) * (1 - v)
+                let bend = sin(12 * x + seed + 4 * v) + 0.55 * sin(27 * x - 8 * v + seed)
+                let dx = width * x * (1 + 0.14 * fbm(p, 3)) + 0.004 * sin(5 * v + seed)
+                let z = -0.018 + 0.080 * v + edge * 0.006 * fbm(p * 2, 3)
+                let free = sstep(0.042, 0.061, sqrt(dx * dx + z * z))
+                let fold = 0.0032 * bend + 0.005 * fbm(p * 1.4, 3)
+                let y = 0.001 * rib + 0.0007 * fbm(p * 3, 3) + free * (fold + 0.001)
+                return V3(dx, y, z)
             }
-            return Mesh.loft(rings, vs: (0...nr).map { Float($0) / Float(nr) }, flip: true)
+            let rot = quat(Y, degrees)
+            let spread = rot.act(V3(0, 0, 0.014))
+            g.add(Node("Lettuce_\(i + 1)", title: "Lettuce Leaf", mesh: leaf, material: lettuceM,
+                       at: V3(0, ly + Float(i) * 0.00065, 0), rot: rot,
+                       explode: spread + V3(0, 0.214 + Float(i) * 0.007, 0), doubleSided: true))
         }
-        let ly = ty + 0.0040
-        g.add(Node("Lettuce_1", title: "Lettuce Leaf", mesh: lettuce(1, 0.063), material: lettuceM, at: V3(0.002, ly, 0), explode: V3(0, 0.215, 0), doubleSided: true))
-        g.add(Node("Lettuce_2", title: "Lettuce Leaf", mesh: lettuce(7, 0.059), material: lettuceM, at: V3(-0.003, ly + 0.0012, 0.002), rot: quat(Y, 100), explode: V3(0, 0.235, 0), doubleSided: true))
 
-        // Sauce
-        let sauceProfile = smoothProfile([V2(0, 0), V2(0.02, 0), V2(0.035, 0), V2(0.0385, 0.0008), V2(0.036, 0.0019), V2(0.02, 0.0024), V2(0, 0.0026)], per: 3)
-        let sauce = Mesh.lathe(sauceProfile, segments: 96, warp: { p, th in
-            let k = 1 + 0.16 * ringNoise(th, 1.8, 2.2) + 0.05 * ringNoise(th, 6, 9)
-            return V3(p.x * k, p.y * (1 + 0.5 * fbm(V3(p.x * 90, p.z * 90, 3), 2)), p.z * k)
+        // A squeeze bottle passes back and forth across the bun. Compress the
+        // ribbon where it touches bread and let the front turn spill over.
+        var path = [V3]()
+        for i in 0...320 {
+            let t = Float(i) / 320
+            let phase = 5 * Float.pi * t - 1.1 + 0.24 * sin(9 * t)
+            let x = 0.081 * t - 0.041 - 0.0023 * sin(2 * phase)
+            let reach = sqrt(1 - 0.81 * pow(2 * t - 1, 2))
+            let wave = -tanh(1.8 * sin(phase)) / tanh(Float(1.8))
+            let z = reach * (0.037 * wave + 0.003 * sin(23 * t))
+            path.append(V3(x, 0, z))
+        }
+        var sauce = Mesh.tube(path, segments: 36, normalHint: Y) { angle, t in
+            let end = sqrt(sstep(0, 0.045, t) * sstep(1, 0.965, t))
+            let width = 0.0064 + 0.0012 * sin(t * 44) + 0.0007 * sin(t * 81)
+            return V2(0.0031 * cos(angle), width * sin(angle)) * end
+        }
+        for i in sauce.positions.indices {
+            var q = sauce.positions[i]
+            let n = fbm(V3(q.x * 125, q.z * 125, 1), 3)
+            q.y += 0.0009 + 0.0012 * n
+            sauce.positions[i] = q
+        }
+        // Gravity pulls a thick bead down over the outer lettuce fold.
+        let dripProfile = smoothProfile([V2(0, -0.009), V2(0.003, -0.008),
+            V2(0.0049, -0.005), V2(0.006, -0.002), V2(0.009, 0.0006),
+            V2(0.007, 0.0024), V2(0, 0.003)], per: 9)
+        let drip = Mesh.lathe(dripProfile, segments: 56, warp: { p, _ in
+            let fall = sstep(0.003, -0.006, p.y)
+            return V3(-0.011 + p.x + 0.002 * fall, p.y, 0.042 + 0.013 * fall + p.z * (1.4 - 0.54 * fall))
         })
+        sauce.append(drip)
+        for i in sauce.positions.indices {
+            let q = sauce.positions[i]
+            sauce.uvs[i] = V2(q.x, q.z) / 0.122 + V2(repeating: 0.5)
+        }
+        sauce.computeNormals()
         let sy = ly + 0.0024
         g.add(Node("Sauce", title: "Burger Sauce", mesh: sauce, material: sauceM, at: V3(0, sy, 0), explode: V3(0, 0.258, 0)))
 
@@ -260,7 +302,7 @@ public enum Meal {
     // MARK: Fries
 
     static func fryPath(dir: V3, length: Float, bend: Float, twist: Float, sway: Float) -> (Float) -> V3 {
-        var perp = simd_normalize(simd_cross(dir, V3(0.2, 0.1, 1)))
+        var perp = simd_normalize(simd_cross(dir, dir.y == 0 ? Y : V3(0.2, 0.1, 1)))
         perp = simd_quatf(angle: twist, axis: dir).act(perp)
         let bi = simd_cross(perp, dir)
         return { s in dir * (length * s) + perp * (bend * length * 4 * s * (1 - s)) + bi * (sway * length * sin(2 * .pi * s)) }
@@ -286,30 +328,41 @@ public enum Meal {
 
     static func fryMesh(dir: V3, length: Float, half: V2, bend: Float, twist: Float, sway: Float, salt: Int, rng: inout RNG) -> Mesh {
         let variant = Float(Int(rng.range(0, 3.999)))
-        var perp = simd_normalize(simd_cross(dir, V3(0.2, 0.1, 1)))
+        var perp = simd_normalize(simd_cross(dir, dir.y == 0 ? Y : V3(0.2, 0.1, 1)))
         perp = simd_quatf(angle: twist, axis: dir).act(perp)
-        let bi = simd_cross(perp, dir)
         let center = fryPath(dir: dir, length: length, bend: bend, twist: twist, sway: sway)
         let wobble = rng.range(0, 10)
         let ta: Float = rng.unit() < 0.5 ? 0.62 : 0.88, tb: Float = rng.unit() < 0.5 ? 0.62 : 0.88
         func section(_ a: Float, _ t: Float) -> V2 {
             let m = min(t, 1 - t)
-            var e = lerp(t < 0.5 ? ta : tb, 1, sstep(0, 0.07, m)) * (1 + 0.07 * fbm(V3(t * 2.5, wobble, 0), 2)) * lerp(0.55, 1, sqrt(sstep(0, 0.016, m)))
+            var e = lerp(t < 0.5 ? ta : tb, 1, sstep(0, 0.07, m)) * (1 + 0.07 * fbm(V3(t * 2.5, wobble, 0), 2)) * lerp(0.78, 1, sqrt(sstep(0, 0.009, m)))
             e *= 1 + 0.05 * fbm(V3(cos(a) * 1.4, sin(a) * 1.4 + wobble, t * length * 28), 1)
             let cx = cos(a), sx = sin(a)
-            let x = (cx < 0 ? -1 : 1) * pow(abs(cx), 0.6), y = (sx < 0 ? -1 : 1) * pow(abs(sx), 0.6)
+            let x = (cx < 0 ? -1 : 1) * pow(abs(cx), 0.51), y = (sx < 0 ? -1 : 1) * pow(abs(sx), 0.51)
+            let skin = V3(x * 3, y * 3 + wobble, t * length * 690)
+            let blister = 1 - sstep(0.05, 0.46, worley(skin * 0.54).0)
+            e *= 1 + 0.075 * fbm(skin * 0.38, 2) + 0.055 * blister
             return V2(x * half.x * e, y * half.y * e)
         }
         let path: [V3] = [0, 0.008, 0.02, 0.045].map { center($0) } + (1...63).map { center(0.045 + 0.91 * Float($0) / 64) } + [0.955, 0.98, 0.992, 1].map { center($0) }
         var mesh = Mesh.tube(path, segments: 40, caps: true, normalHint: perp, section: section)
-        for i in mesh.uvs.indices { mesh.uvs[i].x = (variant + mesh.uvs[i].x) / 4 }
-        let grain = Mesh.box(1, 1, 1, bevel: 0.2).transformed(translate(V3(0, -0.5, 0)))
+        // Shear the entire end cap and its bevel together for a slanted cut.
+        for i in mesh.uvs.indices {
+            let t = mesh.uvs[i].y
+            let edge = sstep(0.93, 1, abs(2 * t - 1))
+            let offset = simd_dot(mesh.positions[i] - center(t), perp)
+            mesh.positions[i] += dir * (edge * offset * 0.32 * sin(wobble + t * 5))
+            mesh.uvs[i].x = (variant + mesh.uvs[i].x) / 4
+        }
+        mesh.computeNormals()
+        let grain = Mesh.box(1, 1, 1, bevel: 0.12).transformed(translate(V3(0, -0.5, 0)))
+        // Sample the transported tube surface so salt stays attached on bent fries.
+        let vertices = mesh.positions.count
         for _ in 0..<salt {
-            let s = rng.range(0.06, 0.94)
-            let o = section(rng.range(0, 2 * .pi), s)
-            let pos = center(s) + perp * o.x + bi * o.y
+            let j = Int(rng.range(Float(vertices) * 0.12, Float(vertices) * 0.94))
+            let pos = mesh.positions[j] + mesh.normals[j] * 0.00013
             let axis = V3(rng.range(-1, 1), rng.range(-1, 1), rng.range(-1, 1) + 0.01)
-            let size = rng.range(0.0003, 0.00055)
+            let size = rng.range(0.00036, 0.00078)
             var g = grain.transformed(translate(pos) * rotate(axis, rng.range(0, 6)) * scaleM(V3(repeating: size)))
             for i in g.uvs.indices { g.uvs[i] = V2(0.125, 0.5) }
             mesh.append(g)
@@ -320,7 +373,7 @@ public enum Meal {
     static func fries(_ model: Model) -> Node {
         let g = Node("Fries", title: "French Fries", at: V3(0.035, baseY, 0.07), rot: quat(Y, -14), explode: V3(0, 0, 0.035))
         let cartonM = model.use(Material("Carton", texture: "carton", roughness: 0.62))
-        let fryM = model.use(Material("Fry", texture: "fries", normalMap: "grain_n", roughnessMap: "fries_r", clearcoat: 0.6))
+        let fryM = model.use(Material("Fry", texture: "fries", normalMap: "fries_n", roughnessMap: "fries_r", clearcoat: 0.82))
 
         func ring(_ t: Float, _ inset: Float) -> [V3] {
             let hw = lerp(0.031, 0.046, t) - inset, hd = lerp(0.0135, 0.0215, t) - inset
@@ -356,21 +409,21 @@ public enum Meal {
                 x0 = ((Float(col) - 3) * 0.0070 + rng.range(-0.002, 0.002)) * (0.55 + 0.45 * k)
                 z0 = ((Float(row) - 1) * 0.0066 + rng.range(-0.0015, 0.0015)) * k
                 y0 = layer == 0 ? rng.range(0.005, 0.012) : rng.range(0.026, 0.046)
-                let lean = V3((x0 / 0.022 * 0.25 + rng.range(-0.07, 0.07)) * k, 1, (rng.range(-0.10, 0.075) + (layer == 1 ? -0.02 : 0)) * k)
+                let lean = V3((x0 / 0.022 * 0.36 + rng.range(-0.17, 0.17)) * k, 1, (rng.range(-0.17, 0.11) + (layer == 1 ? -0.02 : 0)) * k)
                 dir = simd_normalize(lean)
                 length = layer == 0 ? rng.range(0.088, 0.128) : rng.range(0.055, 0.085)
                 w = rng.range(0.0031, 0.0043) * (0.85 + 0.15 * k)
                 aspect = rng.range(0.78, 1.1)
-                bend = rng.range(-0.11, 0.11) * k
+                bend = rng.range(-0.2, 0.2) * k
                 twist = rng.range(0, 1.5)
-                sway = rng.range(-0.03, 0.03) * k
+                sway = rng.range(-0.05, 0.05) * k
                 let path = fryPath(dir: dir, length: length, bend: bend, twist: twist, sway: sway)
                 let margin = w * 1.3 + 0.0011
                 let origin = V3(x0, y0, z0)
                 if (0...32).allSatisfy({ insideCarton(origin + path(Float($0) / 32), margin: margin) }) { break }
                 if attempt == 79 { print("fry \(i) could not be fitted") }
             }
-            let mesh = fryMesh(dir: dir, length: length, half: V2(w, w * aspect), bend: bend, twist: twist, sway: sway, salt: 7, rng: &rng)
+            let mesh = fryMesh(dir: dir, length: length, half: V2(w, w * aspect), bend: bend, twist: twist, sway: sway, salt: 13, rng: &rng)
             let name = String(format: "Fry_%02d", i + 1)
             g.add(Node(name, title: "French Fry", mesh: mesh, material: fryM, at: V3(x0, y0, z0),
                        explode: V3(x0 * 2.6, 0.135 + rng.range(0, 0.05), z0 * 4.5) + dir * 0.02))
@@ -378,8 +431,16 @@ public enum Meal {
         let loose: [(V3, Float, Float)] = [(V3(-0.034, 0, 0.052), 10, 0.052), (V3(0.030, 0, 0.064), -38, 0.064), (V3(-0.062, 0, 0.020), 58, 0.052)]
         for (i, l) in loose.enumerated() {
             let a = l.1 * .pi / 180
-            let mesh = fryMesh(dir: V3(cos(a), 0, sin(a)), length: l.2, half: V2(0.0036, 0.0034), bend: [-0.03, 0.02, -0.012][i], twist: 0, sway: 0, salt: 7, rng: &rng)
-            g.add(Node("LooseFry_\(i + 1)", title: "French Fry", mesh: mesh, material: fryM, at: l.0 + V3(0, 0.0038, 0)))
+            let direction = V3(cos(a), 0, sin(a))
+            let mesh = fryMesh(dir: direction, length: l.2, half: V2(0.0036, 0.0034), bend: [-0.07, 0.05, -0.035][i], twist: 0, sway: 0, salt: 13, rng: &rng)
+            // Rest the lowest point of the bent, salted fry on the paper.
+            var lift = -Float.infinity
+            for point in mesh.positions {
+                let local = linerRotation.inverse.act(g.position + g.rotation.act(l.0 + point))
+                let paper = paperHeight(local.x / 0.395 + 0.5, local.z / 0.272 + 0.5)
+                lift = max(lift, linerY + paper - local.y)
+            }
+            g.add(Node("LooseFry_\(i + 1)", title: "French Fry", mesh: mesh, material: fryM, at: l.0 + V3(0, lift, 0)))
         }
         return g
     }
@@ -423,7 +484,8 @@ public enum Meal {
         g.add(Node("Condensation", title: "Condensation", mesh: drops, material: waterM))
 
         let fill: Float = 0.112
-        var liquidPts: [V2] = [V2(0, 0.0012), V2(0.0300, 0.0012)]
+        var liquidPts: [V2] = [V2(0, 0.00355), V2(0.0284, 0.00355), V2(0.0296, 0.0038), V2(rOuter(0.0046) - 0.0003, 0.0046),
+                              V2(rOuter(0.0048) - 0.0003, 0.0048)]
         for j in 1...5 { let y = lerp(0.0012, fill, Float(j) / 5); liquidPts.append(V2(rOuter(y) - 0.0003, y)) }
         liquidPts += [V2(rOuter(fill) - 0.0003, fill), V2(0.02, fill), V2(0, fill)]
         let liquid = Mesh.lathe(autoV(liquidPts), segments: 96)
@@ -493,16 +555,16 @@ public enum Meal {
         let linerM = model.use(Material("Liner", texture: "liner", roughness: 0.85))
         let napkinM = model.use(Material("Napkin", V3(0.86, 0.86, 0.84), normalMap: "grain_n", roughness: 0.95))
         let paperM = model.use(Material("PaperCup", V3(0.86, 0.85, 0.82), roughness: 0.8))
-        let ketchupM = model.use(Material("Ketchup", V3(0.74, 0.04, 0.03), roughness: 0.16, clearcoat: 1.0))
+        let ketchupM = model.use(Material("Ketchup", V3(0.43, 0.018, 0.009), roughness: 0.12, clearcoat: 1.0))
 
         let profile: [(Float, Float)] = [(0.014, 0), (0.011, 0.0012), (0.002, 0.0165), (0, 0.0185), (0.0025, 0.0198), (0.0055, 0.0188), (0.016, 0.0048), (0.021, 0.0035)]
         let base = Mesh.roundedBox(w: 0.46, d: 0.34, corner: 0.036, profile: profile, k: 9, hard: false, uv: { p, _, _ in V2(p.x * 40, p.z * 40) })
         g.add(Node("TrayBase", title: "Serving Tray", mesh: base, material: trayM))
 
         let liner = Mesh.sheet(nx: 110, nz: 76, uv: { _, u, v in V2(u, 1 - v) }) { u, v in
-            V3((u - 0.5) * 0.395, 0.00025 * abs(fbm(V3(u * 9, v * 6, 3), 3)), (v - 0.5) * 0.272)
+            V3((u - 0.5) * 0.395, paperHeight(u, v), (v - 0.5) * 0.272)
         }
-        g.add(Node("TrayLiner", title: "Paper Liner", mesh: liner, material: linerM, at: V3(0, 0.0041, 0), rot: quat(Y, 1.2), doubleSided: true))
+        g.add(Node("TrayLiner", title: "Paper Liner", mesh: liner, material: linerM, at: V3(0, linerY, 0), rot: linerRotation, doubleSided: true))
 
         let napProfile: [(Float, Float)] = [(0.0012, 0), (0, 0.0012), (0, 0.0034), (0.0012, 0.0046)]
         let nap = Mesh.roundedBox(w: 0.105, d: 0.105, corner: 0.003, profile: napProfile, k: 3, hard: false, uv: { p, _, _ in V2(p.x * 30, p.z * 30) })
@@ -512,16 +574,27 @@ public enum Meal {
         var cupPts: [V2] = [V2(0, 0), V2(0.012, 0), V2(0.0195, 0), V2(0.0215, 0.008), V2(0.0235, 0.016), V2(0.0255, 0.024),
                             V2(0.0262, 0.0246), V2(0.0256, 0.0252), V2(0.0248, 0.024), V2(0.0228, 0.016), V2(0.0208, 0.008)]
         cupPts += [V2(0.019, 0.0012), V2(0, 0.0012)]
+        func pleat(_ th: Float, _ y: Float) -> Float {
+            1 + 0.02 * sin(th * 44) * sstep(0.0005, 0.006, y)
+        }
         let cup = Mesh.lathe(autoV(cupPts), segments: 176, warp: { p, th in
-            let k = 1 + 0.02 * sin(th * 44) * sstep(0.0005, 0.006, p.y)
+            let k = pleat(th, p.y)
             return V3(p.x * k, p.y, p.z * k)
         })
         let kp = V3(0.158, baseY, 0.085)
         g.add(Node("KetchupCup", title: "Sauce Cup", mesh: cup, material: paperM, at: kp))
-        let kprof = smoothProfile([V2(0, 0.0014), V2(0.0186, 0.0014), V2(0.0212, 0.010), V2(0.0234, 0.0185), V2(0.0215, 0.0198), V2(0.012, 0.0208), V2(0, 0.0216)], per: 3, flatEnds: false)
-        let ketchup = Mesh.lathe(kprof, segments: 64, warp: { p, th in
+        let kprof = smoothProfile([V2(0, 0.0014), V2(0.0186, 0.0014), V2(0.0212, 0.010), V2(0.0234, 0.0185), V2(0.0215, 0.0198), V2(0.012, 0.0208), V2(0, 0.0216)], per: 12, flatEnds: false)
+        let ketchup = Mesh.lathe(kprof, segments: 176, warp: { p, th in
             let r = sqrt(p.x * p.x + p.z * p.z)
-            return V3(p.x, p.y + 0.0007 * sin(th * 2 + r * 420) * sstep(0.017, 0.019, p.y) * sstep(0.022, 0.016, r), p.z)
+            let peak = exp(-simd_length_squared(V2(p.x - 0.004, p.z + 0.003)) / 0.000016)
+            let swirl = pow(0.5 + 0.5 * sin(th + r * 820), 3) * sstep(0, 0.004, r)
+            let lift = 0.004 * peak + 0.0016 * swirl + 0.0006 * fbm(p * 95, 2)
+            // Catmull-Rom overshoots at the base. Constrain both the bottom and
+            // the sides to the same angular samples as the pleated paper.
+            let y = max(0.0014, p.y + lift * sstep(0.017, 0.019, p.y) * sstep(0.022, 0.016, r))
+            let inner = y < 0.008 ? lerp(0.019, 0.0208, (y - 0.0012) / 0.0068) : 0.0208 + (y - 0.008) * 0.25
+            let k = min(1, (inner - 0.00018) / max(r, 0.00001)) * lerp(1, pleat(th, y), sstep(0.017, 0.020, r))
+            return V3(p.x * k, y, p.z * k)
         })
         g.add(Node("Ketchup", title: "Ketchup", mesh: ketchup, material: ketchupM, at: kp, explode: V3(0, 0.045, 0)))
 
